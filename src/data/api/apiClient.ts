@@ -9,9 +9,9 @@ const apiClient = axios.create({
     },
 });
 
-apiClient.interceptors.response.use(
+apiClient.interceptors.request.use(
     async (config) => {
-        const token = await SecureStore.getItemAsync('token');
+        const token = await SecureStore.getItemAsync('user_token');
         if (token && config.headers) {
             config.headers.Authorization = `Bearer ${token}`;
         }
