@@ -1,21 +1,37 @@
-import { Text, type TextProps, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, Text, useColorScheme, type TextProps } from 'react-native';
+import { Colors } from '../constants/Colors';
 
-type ThemedTextProps = TextProps & {
-  type?: 'default' | 'title' | 'subtitle' | 'link' | 'muted';
-};
+export interface ThemedTextProps extends TextProps {
+  lightColor?: string;
+  darkColor?: string;
+  type?: 'default' | 'title' | 'defaultSemiBold' | 'subtitle' | 'link' | 'code';
+}
 
-export function ThemedText({ type = 'default', style, ...props }: ThemedTextProps) {
+export function ThemedText({
+  style,
+  lightColor,
+  darkColor,
+  type = 'default',
+  ...rest
+}: ThemedTextProps) {
+  const theme = useColorScheme() ?? 'light';
+  const color = theme === 'light'
+    ? (lightColor ?? Colors.light.text)
+    : (darkColor ?? Colors.dark.text);
+
   return (
     <Text
       style={[
-        styles.default,
+        { color },
+        type === 'default' && styles.default,
         type === 'title' && styles.title,
+        type === 'defaultSemiBold' && styles.defaultSemiBold,
         type === 'subtitle' && styles.subtitle,
         type === 'link' && styles.link,
-        type === 'muted' && styles.muted,
+        type === 'code' && styles.code,
         style,
       ]}
-      {...props}
+      {...rest}
     />
   );
 }
@@ -23,25 +39,31 @@ export function ThemedText({ type = 'default', style, ...props }: ThemedTextProp
 const styles = StyleSheet.create({
   default: {
     fontSize: 16,
-    color: '#111827',
+    lineHeight: 24,
+  },
+  defaultSemiBold: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: '600',
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#111827',
+    lineHeight: 34,
   },
   subtitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#374151',
+    lineHeight: 24,
   },
   link: {
+    lineHeight: 24,
     fontSize: 16,
-    color: '#4F46E5',
-    textDecorationLine: 'underline',
+    color: '#0284c7',
   },
-  muted: {
+  code: {
     fontSize: 14,
-    color: '#6B7280',
+    lineHeight: 20,
+    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
   },
 });

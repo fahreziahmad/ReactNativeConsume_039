@@ -1,69 +1,119 @@
+import { Link } from 'expo-router';
 import { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native';
-import { router } from 'expo-router';
-import { useAuth } from '@/hooks/useAuth';
+import { ActivityIndicator, Alert, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ThemedView } from '@/components/themed-view';
+import { ThemedText } from '@/components/themed-text';
+import { useAuthViewModel } from '@/hooks/useAuthViewModel';
 
 export default function LoginScreen() {
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { login, loading, error } = useAuth();
+  const { handleLogin, loading, error } = useAuthViewModel();
 
-  const handleLogin = async () => {
-    if (!username || !password) {
-      Alert.alert('Peringatan', 'Username dan password tidak boleh kosong.');
+  const onLoginPress = () => {
+    if (!email.trim()) {
+      Alert.alert('Validasi Gagal', 'Email dan Password wajib diisi!');
       return;
     }
-    await login({ username, password });
+    handleLogin(email.trim(), password);
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Masuk</Text>
-      <Text style={styles.subtitle}>Selamat datang kembali 👋</Text>
+    <ThemedView style={styles.container}>
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.hbSection}>
+          <ThemedText type="title" style={styles.title}>
+            Masuk Akun
+          </ThemedText>
+          <ThemedText type="subtitle" style={styles.subtitle}>
+            Kelola data pertanakan Anda dengan mudah
+          </ThemedText>
+        </View>
 
-      {error && <Text style={styles.errorText}>{error}</Text>}
+        <ThemedView style={styles.formContainer}>
+          {error && (
+            <ThemedText style={styles.errorText}>
+              {error}
+            </ThemedText>
+          )}
 
-      <TextInput
-        style={styles.input}
-        placeholder="Username"
-        value={username}
-        onChangeText={setUsername}
-        autoCapitalize="none"
-        editable={!loading}
-      />
+          <TextInput
+            style={styles.input}
+            placeholder="Email"
+            placeholderTextColor="#94a3b8"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+          />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        editable={!loading}
-      />
+          <TextInput
+            style={styles.input}
+            placeholder="Password"
+            placeholderTextColor="#94a3b8"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+          />
 
-      <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Masuk</Text>
-        )}
-      </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.button, loading && styles.buttonDisabled]}
+            onPress={onLoginPress}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <ThemedText style={styles.buttonText}>Login</ThemedText>
+            )}
+          </TouchableOpacity>
+        </ThemedView>
 
-      <TouchableOpacity onPress={() => router.push('/auth/register')} disabled={loading}>
-        <Text style={styles.link}>Belum punya akun? <Text style={styles.linkBold}>Daftar</Text></Text>
-      </TouchableOpacity>
-    </View>
+        <Link href="/auth/register" asChild>
+          <TouchableOpacity style={styles.loginLink}>
+            <ThemedText type="link" style={{ fontSize: 14 }}>
+              Belum punya akun/ Daftar di sini
+            </ThemedText>
+          </TouchableOpacity>
+        </Link>
+
+      </SafeAreaView>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: '#F9FAFB' },
-  title: { fontSize: 32, fontWeight: 'bold', color: '#111827', marginBottom: 4 },
-  subtitle: { fontSize: 16, color: '#6B7280', marginBottom: 32 },
-  errorText: { color: '#EF4444', marginBottom: 12, textAlign: 'center' },
-  input: { width: '100%', borderWidth: 1, borderColor: '#D1D5DB', borderRadius: 10, padding: 14, marginBottom: 14, fontSize: 16, backgroundColor: '#fff' },
-  button: { width: '100%', backgroundColor: '#4F46E5', padding: 16, borderRadius: 10, alignItems: 'center', marginBottom: 16 },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  link: { color: '#6B7280', fontSize: 14 },
-  linkBold: { color: '#4F46E5', fontWeight: '600' },
+  container: { flex: 1, justifyContent: 'center', padding: 24 },
+  safeArea: { flex: 1, justifyContent: 'center', gap: 30 },
+  hbSection: { alignItems: 'center', gap: 8, marginBottom: 10 },
+  title: { textAlign: 'center', color: '#0284c7', fontSize: 28 },
+  subtitle: { textAlign: 'center', color: '#64748b', fontSize: 14, marginBottom: 10 },
+  formContainer: { gap: 16, alignItems: 'stretch' },
+  input: {
+    backgroundColor: '#F3F4F6',
+    borderColor: '#E5E7EB',
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 16,
+    color: '#0f172a',
+  },
+  button: {
+    backgroundColor: '#0284c7',
+    paddingVertical: 15,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginTop: 8,
+    shadowColor: '#0284c7',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  buttonDisabled: { opacity: 0.6 },
+  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold' },
+  errorText: { color: '#EF4444', textAlign: 'center', fontSize: 14, fontWeight: '600' },
+  loginLink: { alignItems: 'center' },
 });
