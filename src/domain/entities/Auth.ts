@@ -10,14 +10,14 @@ export interface RegisterRequest {
 }
 
 export interface AuthResponse {
-  token: string;
-  user: {
-    id: number;
+  token?: string;
+  user?: {
+    id: string;
     username: string;
   };
 }
 
 export interface User {
-  id: number;
+  id: string;
   username: string;
 }

@@ -6,13 +6,14 @@ import { IAuthRepository } from '../../domain/repositories/IAuthRepository';
 export class AuthRepositoryImpl implements IAuthRepository {
   async login(data: LoginRequest): Promise<AuthResponse> {
     const response = await apiClient.post<AuthResponse>('/auth/login', data);
-    await SecureStore.setItemAsync('user_token', response.data.token);
+    if (response.data.token) {
+      await SecureStore.setItemAsync('user_token', response.data.token);
+    }
     return response.data;
   }
 
   async register(data: RegisterRequest): Promise<AuthResponse> {
     const response = await apiClient.post<AuthResponse>('/auth/register', data);
-    await SecureStore.setItemAsync('user_token', response.data.token);
     return response.data;
   }
 
