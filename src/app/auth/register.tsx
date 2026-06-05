@@ -3,11 +3,11 @@ import { ActivityIndicator, Alert, StyleSheet, TextInput, TouchableOpacity } fro
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useState } from 'react';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthViewModel } from '@/hooks/useAuthViewModel';
 
 export default function RegisterScreen() {
   const router = useRouter();
-  const { register, loading, error } = useAuth();
+  const { handleRegister, loading, error } = useAuthViewModel();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -48,7 +48,7 @@ export default function RegisterScreen() {
       return;
     }
 
-    await register({ username: username.trim(), password, password_confirmation: confirmPassword });
+    await handleRegister(username.trim(), '', confirmPassword);
   };
 
   return (

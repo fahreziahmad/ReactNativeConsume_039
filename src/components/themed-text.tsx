@@ -4,7 +4,7 @@ import { Colors } from '../constants/Colors';
 export interface ThemedTextProps extends TextProps {
   lightColor?: string;
   darkColor?: string;
-  type?: 'default' | 'title' | 'defaultSemiBold' | 'subtitle' | 'link' | 'code';
+  type?: 'default' | 'title' | 'defaultSemiBold' | 'subtitle' | 'link' | 'code' | 'muted';
 }
 
 export function ThemedText({
@@ -29,6 +29,7 @@ export function ThemedText({
         type === 'subtitle' && styles.subtitle,
         type === 'link' && styles.link,
         type === 'code' && styles.code,
+        type === 'muted' && styles.muted,
         style,
       ]}
       {...rest}
@@ -60,6 +61,11 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     fontSize: 16,
     color: '#0284c7',
+  },
+  muted: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#64748b',
   },
   code: {
     fontSize: 14,
