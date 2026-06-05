@@ -14,8 +14,7 @@ export const useAuthViewModel = () => {
     setLoading(true);
     setError(null);
     try {
-      const result = await authRepo.login({ username: email, password });
-      await SecureStore.setItemAsync('user_token', result.token);
+      const result = await authRepo.login({ email, password });
       router.replace('/main');
     } catch (err: any) {
       setError(err.response?.data?.message || err.message || 'Login failed');
@@ -28,7 +27,7 @@ export const useAuthViewModel = () => {
     setLoading(true);
     setError(null);
     try {
-      await authRepo.register({ username, password, password_confirmation: password });
+      await authRepo.register({ username, email, password });
       router.replace('/auth/login');
     } catch (err: any) {
       setError(err.response?.data?.message || err.message || 'Registration failed');
@@ -38,8 +37,8 @@ export const useAuthViewModel = () => {
   };
 
   const handleLogout = async () => {
-    await SecureStore.deleteItemAsync('user_token');
-    router.replace('/');
+    await authRepo.logout();
+    router.replace('/auth/login');
   };
 
   return { handleLogin, handleRegister, handleLogout, loading, error };

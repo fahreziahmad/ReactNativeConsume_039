@@ -35,6 +35,19 @@ export const useHewanViewModel = () => {
     }
   };
 
+  const updateHewan = async (id: number, payload: Omit<Hewan, 'id'>, onSuccess: () => void) => {
+    setLoading(true);
+    try {
+      await hewanRepo.update(id, payload);
+      await fetchHewan();
+      onSuccess();
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Gagal mengubah data hewan');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const deleteHewan = async (id: number) => {
     try {
       await hewanRepo.delete(id);
@@ -44,5 +57,5 @@ export const useHewanViewModel = () => {
     }
   };
 
-  return { hewanList, loading, error, fetchHewan, addHewan, deleteHewan };
+  return { hewanList, loading, error, fetchHewan, addHewan, updateHewan, deleteHewan };
 };

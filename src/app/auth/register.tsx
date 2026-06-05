@@ -10,6 +10,7 @@ export default function RegisterScreen() {
   const { handleRegister, loading, error } = useAuthViewModel();
 
   const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
@@ -27,6 +28,16 @@ export default function RegisterScreen() {
 
     if (username.includes(' ')) {
       Alert.alert('Validasi Gagal', 'Username tidak boleh mengandung spasi.');
+      return;
+    }
+
+    if (!email.trim()) {
+      Alert.alert('Validasi Gagal', 'Email wajib diisi.');
+      return;
+    }
+
+    if (!email.includes('@')) {
+      Alert.alert('Validasi Gagal', 'Email tidak valid.');
       return;
     }
 
@@ -50,7 +61,7 @@ export default function RegisterScreen() {
       return;
     }
 
-    await handleRegister(username.trim(), '', password);
+    await handleRegister(username.trim(), email.trim(), password);
   };
 
   return (
@@ -70,6 +81,17 @@ export default function RegisterScreen() {
         value={username}
         onChangeText={setUsername}
         autoCapitalize="none"
+        editable={!loading}
+      />
+
+      <TextInput
+        style={styles.input}
+        placeholder="Email"
+        placeholderTextColor="#9CA3AF"
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        keyboardType="email-address"
         editable={!loading}
       />
 

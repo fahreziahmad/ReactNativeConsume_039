@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -12,16 +12,13 @@ import {
   Alert,
 } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
-import { useHewan } from '@/hooks/useHewan';
-import { useAuth } from '@/hooks/useAuth';
-import { Hewan, HewanRequest } from '@/domain/entities/Hewan';
-import { HewanRepositoryImpl } from '@/data/repositories/HewanRepositoryImpl';
-
-const hewanRepo = new HewanRepositoryImpl();
+import { useHewanViewModel } from '@/hooks/useHewanViewModel';
+import { useAuthViewModel } from '@/hooks/useAuthViewModel';
+import { Hewan } from '@/domain/entities/Hewan';
 
 export default function ExploreScreen() {
-  const { hewanList, loading, error, fetchAll } = useHewan();
-  const { logout } = useAuth();
+  const { hewanList, loading, error, fetchHewan, addHewan, updateHewan, deleteHewan } = useHewanViewModel();
+  const { handleLogout } = useAuthViewModel();
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editTarget, setEditTarget] = useState<Hewan | null>(null);
@@ -29,16 +26,20 @@ export default function ExploreScreen() {
 
   const [nama, setNama] = useState('');
   const [jenis, setJenis] = useState('');
-  const [usia, setUsia] = useState('');
-  const [berat, setBerat] = useState('');
-  const [keterangan, setKeterangan] = useState('');
+  const [tanggalLahir, setTanggalLahir] = useState('');
+  const [harga, setHarga] = useState('');
+  const [status, setStatus] = useState('tersedia'); // default: tersedia
+
+  useEffect(() => {
+    fetchHewan();
+  }, [fetchHewan]);
 
   const resetForm = () => {
     setNama('');
     setJenis('');
-    setUsia('');
-    setBerat('');
-    setKeterangan('');
+    setTanggalLahir('');
+    setHarga('');
+    setStatus('tersedia');
     setEditTarget(null);
   };
 
@@ -51,64 +52,73 @@ export default function ExploreScreen() {
     setEditTarget(hewan);
     setNama(hewan.nama);
     setJenis(hewan.jenis);
-    setUsia(String(hewan.usia));
-    setBerat(String(hewan.berat));
-    setKeterangan(hewan.keterangan ?? '');
+    setTanggalLahir(hewan.tanggal_lahir);
+    setHarga(String(hewan.harga));
+    setStatus(hewan.status);
     setModalVisible(true);
   };
 
   const handleSubmit = async () => {
-    if (!nama.trim() || !jenis.trim() || !usia || !berat) {
+    if (!nama.trim() || !jenis.trim() || !tanggalLahir.trim() || !harga.trim() || !status.trim()) {
       Alert.alert('Validasi Gagal', 'Semua field wajib diisi.');
       return;
     }
 
-    if (isNaN(Number(usia)) || isNaN(Number(berat))) {
-      Alert.alert('Validasi Gagal', 'Usia dan berat harus berupa angka.');
+    if (isNaN(Number(harga))) {
+      Alert.alert('Validasi Gagal', 'Harga harus berupa angka.');
       return;
     }
 
-    const data: HewanRequest = {
+    // Simple date format validation YYYY-MM-DD
+    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+    if (!dateRegex.test(tanggalLahir.trim())) {
+      Alert.alert('Validasi Gagal', 'Format tanggal lahir harus YYYY-MM-DD (contoh: 2023-05-20).');
+      return;
+    }
+
+    const payload = {
       nama: nama.trim(),
       jenis: jenis.trim(),
-      usia: Number(usia),
-      berat: Number(berat),
-      keterangan: keterangan.trim(),
+      tanggal_lahir: tanggalLahir.trim(),
+      harga: Number(harga),
+      status: status.trim().toLowerCase(),
     };
 
     setSubmitting(true);
     try {
       if (editTarget) {
-        await hewanRepo.update(editTarget.id, data);
+        await updateHewan(editTarget.id, payload, () => {
+          setModalVisible(false);
+          resetForm();
+        });
       } else {
-        await hewanRepo.create(data);
+        await addHewan(payload, () => {
+          setModalVisible(false);
+          resetForm();
+        });
       }
-      setModalVisible(false);
-      resetForm();
-      await fetchAll();
     } catch (e: any) {
-      Alert.alert('Gagal', e?.response?.data?.message ?? 'Terjadi kesalahan.');
+      Alert.alert('Gagal', e?.message ?? 'Terjadi kesalahan.');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleDelete = (id: number) => {
+  const handleDeletePress = (id: number) => {
     Alert.alert('Hapus', 'Yakin ingin menghapus hewan ini?', [
       { text: 'Batal', style: 'cancel' },
       {
         text: 'Hapus',
         style: 'destructive',
         onPress: async () => {
-          try {
-            await hewanRepo.delete(id);
-            await fetchAll();
-          } catch (e: any) {
-            Alert.alert('Gagal', e?.response?.data?.message ?? 'Gagal menghapus.');
-          }
+          await deleteHewan(id);
         },
       },
     ]);
+  };
+
+  const formatRupiah = (num: number) => {
+    return 'Rp ' + num.toLocaleString('id-ID');
   };
 
   if (loading && hewanList.length === 0) {
@@ -126,7 +136,7 @@ export default function ExploreScreen() {
         <ThemedText style={styles.headerTitle} type="title">
           Daftar Hewan
         </ThemedText>
-        <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
+        <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
           <Text style={styles.logoutText}>Keluar</Text>
         </TouchableOpacity>
       </View>
@@ -138,7 +148,7 @@ export default function ExploreScreen() {
         data={hewanList}
         keyExtractor={(item) => String(item.id)}
         refreshing={loading}
-        onRefresh={fetchAll}
+        onRefresh={fetchHewan}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
           <Text style={styles.emptyText}>Belum ada data hewan.</Text>
@@ -148,16 +158,20 @@ export default function ExploreScreen() {
             <View style={styles.cardInfo}>
               <Text style={styles.cardNama}>{item.nama}</Text>
               <Text style={styles.cardDetail}>Jenis: {item.jenis}</Text>
-              <Text style={styles.cardDetail}>Usia: {item.usia} tahun · Berat: {item.berat} kg</Text>
-              {item.keterangan ? (
-                <Text style={styles.cardKet}>{item.keterangan}</Text>
-              ) : null}
+              <Text style={styles.cardDetail}>Tanggal Lahir: {item.tanggal_lahir}</Text>
+              <Text style={styles.cardDetail}>Harga: {formatRupiah(item.harga)}</Text>
+              <View style={[
+                styles.badge, 
+                item.status.toLowerCase() === 'tersedia' ? styles.badgeTersedia : styles.badgeTerjual
+              ]}>
+                <Text style={styles.badgeText}>{item.status.toUpperCase()}</Text>
+              </View>
             </View>
             <View style={styles.cardActions}>
               <TouchableOpacity style={styles.editBtn} onPress={() => openEditModal(item)}>
                 <Text style={styles.editText}>Edit</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.deleteBtn} onPress={() => handleDelete(item.id)}>
+              <TouchableOpacity style={styles.deleteBtn} onPress={() => handleDeletePress(item.id)}>
                 <Text style={styles.deleteText}>Hapus</Text>
               </TouchableOpacity>
             </View>
@@ -180,9 +194,9 @@ export default function ExploreScreen() {
 
             <TextInput style={styles.input} placeholder="Nama" value={nama} onChangeText={setNama} />
             <TextInput style={styles.input} placeholder="Jenis" value={jenis} onChangeText={setJenis} />
-            <TextInput style={styles.input} placeholder="Usia (tahun)" value={usia} onChangeText={setUsia} keyboardType="numeric" />
-            <TextInput style={styles.input} placeholder="Berat (kg)" value={berat} onChangeText={setBerat} keyboardType="numeric" />
-            <TextInput style={styles.input} placeholder="Keterangan (opsional)" value={keterangan} onChangeText={setKeterangan} />
+            <TextInput style={styles.input} placeholder="Tanggal Lahir (YYYY-MM-DD)" value={tanggalLahir} onChangeText={setTanggalLahir} />
+            <TextInput style={styles.input} placeholder="Harga" value={harga} onChangeText={setHarga} keyboardType="numeric" />
+            <TextInput style={styles.input} placeholder="Status (tersedia / terjual)" value={status} onChangeText={setStatus} autoCapitalize="none" />
 
             <View style={styles.modalActions}>
               <TouchableOpacity
@@ -239,10 +253,19 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     elevation: 2,
   },
-  cardInfo: { flex: 1 },
-  cardNama: { fontSize: 17, fontWeight: '700', color: '#111827', marginBottom: 4 },
-  cardDetail: { fontSize: 13, color: '#6B7280', marginBottom: 2 },
-  cardKet: { fontSize: 13, color: '#9CA3AF', marginTop: 4, fontStyle: 'italic' },
+  cardInfo: { flex: 1, gap: 4 },
+  cardNama: { fontSize: 17, fontWeight: '700', color: '#111827', marginBottom: 2 },
+  cardDetail: { fontSize: 13, color: '#6B7280' },
+  badge: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    marginTop: 6,
+  },
+  badgeTersedia: { backgroundColor: '#DEF7EC' },
+  badgeTerjual: { backgroundColor: '#FDE8E8' },
+  badgeText: { fontSize: 11, fontWeight: '700', color: '#03543F' },
   cardActions: { flexDirection: 'column', gap: 8, marginLeft: 12 },
   editBtn: { backgroundColor: '#EEF2FF', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
   editText: { color: '#4F46E5', fontWeight: '600', fontSize: 13 },
