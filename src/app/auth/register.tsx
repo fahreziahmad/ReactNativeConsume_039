@@ -1,36 +1,70 @@
+import { useRouter } from 'expo-router';
+import { ActivityIndicator, Alert, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
 import { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native';
-import { router } from 'expo-router';
 import { useAuth } from '@/hooks/useAuth';
 
 export default function RegisterScreen() {
+  const router = useRouter();
+  const { register, loading, error } = useAuth();
+
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const { register, loading, error } = useAuth();
 
-  const handleRegister = async () => {
-    if (!username || !password || !confirmPassword) {
-      Alert.alert('Peringatan', 'Semua field harus diisi.');
+  if (error) {
+    Alert.alert('Registrasi Gagal', error);
+  }
+
+  const handleRegisterPress = async () => {
+    if (!username.trim()) {
+      Alert.alert('Validasi Gagal', 'Username wajib diisi.');
       return;
     }
+
+    if (username.includes(' ')) {
+      Alert.alert('Validasi Gagal', 'Username tidak boleh mengandung spasi.');
+      return;
+    }
+
+    if (!password) {
+      Alert.alert('Validasi Gagal', 'Password wajib diisi.');
+      return;
+    }
+
+    if (password.length < 8) {
+      Alert.alert('Validasi Gagal', 'Password minimal 8 karakter.');
+      return;
+    }
+
+    if (!confirmPassword) {
+      Alert.alert('Validasi Gagal', 'Konfirmasi password wajib diisi.');
+      return;
+    }
+
     if (password !== confirmPassword) {
-      Alert.alert('Peringatan', 'Password tidak cocok.');
+      Alert.alert('Validasi Gagal', 'Password tidak cocok dengan konfirmasi password.');
       return;
     }
-    await register({ username, password, password_confirmation: confirmPassword });
+
+    await register({ username: username.trim(), password, password_confirmation: confirmPassword });
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Daftar</Text>
-      <Text style={styles.subtitle}>Buat akun baru ✨</Text>
+    <ThemedView style={styles.container}>
+      <ThemedText style={styles.title} type="title">
+        Daftar
+      </ThemedText>
 
-      {error && <Text style={styles.errorText}>{error}</Text>}
+      <ThemedText style={styles.subtitle} type="muted">
+        Silakan isi form berikut untuk membuat akun baru
+      </ThemedText>
 
       <TextInput
         style={styles.input}
         placeholder="Username"
+        placeholderTextColor="#9CA3AF"
         value={username}
         onChangeText={setUsername}
         autoCapitalize="none"
@@ -40,6 +74,7 @@ export default function RegisterScreen() {
       <TextInput
         style={styles.input}
         placeholder="Password"
+        placeholderTextColor="#9CA3AF"
         value={password}
         onChangeText={setPassword}
         secureTextEntry
@@ -49,35 +84,65 @@ export default function RegisterScreen() {
       <TextInput
         style={styles.input}
         placeholder="Konfirmasi Password"
+        placeholderTextColor="#9CA3AF"
         value={confirmPassword}
         onChangeText={setConfirmPassword}
         secureTextEntry
         editable={!loading}
       />
 
-      <TouchableOpacity style={styles.button} onPress={handleRegister} disabled={loading}>
+      <TouchableOpacity
+        style={[styles.button, loading && styles.buttonDisabled]}
+        onPress={handleRegisterPress}
+        disabled={loading}
+      >
         {loading ? (
           <ActivityIndicator color="#fff" />
         ) : (
-          <Text style={styles.buttonText}>Daftar Sekarang</Text>
+          <ThemedText style={styles.buttonText}>Daftar Sekarang</ThemedText>
         )}
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => router.push('/auth/login')} disabled={loading}>
-        <Text style={styles.link}>Sudah punya akun? <Text style={styles.linkBold}>Masuk</Text></Text>
+      <TouchableOpacity
+        style={styles.loginLink}
+        onPress={() => router.replace('/auth/login')}
+        disabled={loading}
+      >
+        <ThemedText style={styles.loginText} type="muted">
+          Sudah punya akun?{' '}
+          <ThemedText style={styles.loginBold} type="link">
+            Masuk
+          </ThemedText>
+        </ThemedText>
       </TouchableOpacity>
-    </View>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: '#F9FAFB' },
-  title: { fontSize: 32, fontWeight: 'bold', color: '#111827', marginBottom: 4 },
-  subtitle: { fontSize: 16, color: '#6B7280', marginBottom: 32 },
-  errorText: { color: '#EF4444', marginBottom: 12, textAlign: 'center' },
-  input: { width: '100%', borderWidth: 1, borderColor: '#D1D5DB', borderRadius: 10, padding: 14, marginBottom: 14, fontSize: 16, backgroundColor: '#fff' },
-  button: { width: '100%', backgroundColor: '#4F46E5', padding: 16, borderRadius: 10, alignItems: 'center', marginBottom: 16 },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  link: { color: '#6B7280', fontSize: 14 },
-  linkBold: { color: '#4F46E5', fontWeight: '600' },
+  container: { flex: 1, justifyContent: 'center', padding: 24 },
+  title: { fontSize: 32, marginBottom: 4 },
+  subtitle: { marginBottom: 32 },
+  input: {
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    borderRadius: 10,
+    padding: 14,
+    marginBottom: 14,
+    fontSize: 16,
+    backgroundColor: '#fff',
+    color: '#111827',
+  },
+  button: {
+    backgroundColor: '#4F46E5',
+    padding: 16,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  buttonDisabled: { opacity: 0.6 },
+  buttonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  loginLink: { alignItems: 'center' },
+  loginText: { fontSize: 14 },
+  loginBold: { fontWeight: '600' },
 });
