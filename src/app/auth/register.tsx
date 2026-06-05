@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { ActivityIndicator, Alert, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuthViewModel } from '@/hooks/useAuthViewModel';
 
 export default function RegisterScreen() {
@@ -13,9 +13,11 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  if (error) {
-    Alert.alert('Registrasi Gagal', error);
-  }
+  useEffect(() => {
+    if (error) {
+      Alert.alert('Registrasi Gagal', error);
+    }
+  }, [error]);
 
   const handleRegisterPress = async () => {
     if (!username.trim()) {
@@ -48,7 +50,7 @@ export default function RegisterScreen() {
       return;
     }
 
-    await handleRegister(username.trim(), '', confirmPassword);
+    await handleRegister(username.trim(), '', password);
   };
 
   return (

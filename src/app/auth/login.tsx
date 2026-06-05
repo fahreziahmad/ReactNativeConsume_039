@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedView } from '@/components/themed-view';
@@ -10,6 +10,12 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const { handleLogin, loading, error } = useAuthViewModel();
+
+  useEffect(() => {
+    if (error) {
+      Alert.alert('Login Gagal', error);
+    }
+  }, [error]);
 
   const onLoginPress = () => {
     if (!email.trim()) {
