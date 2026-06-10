@@ -19,6 +19,7 @@ export default function ExploreScreen() {
   const { handleLogout } = useAuthViewModel();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'semua' | 'tersedia' | 'terjual'>('semua');
 
   useFocusEffect(
     useCallback(() => {
@@ -26,10 +27,12 @@ export default function ExploreScreen() {
     }, [fetchHewan])
   );
 
-  const filteredHewanList = hewanList.filter(item =>
-    item.nama.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.jenis.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredHewanList = hewanList.filter(item => {
+    const matchesSearch = item.nama.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          item.jenis.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesFilter = statusFilter === 'semua' || item.status.toLowerCase() === statusFilter;
+    return matchesSearch && matchesFilter;
+  });
 
   const handleDeletePress = (id: number) => {
     Alert.alert('Hapus', 'Yakin ingin menghapus hewan ini?', [
@@ -77,6 +80,36 @@ export default function ExploreScreen() {
           value={searchQuery}
           onChangeText={setSearchQuery}
         />
+      </View>
+
+      {/* Filter Tabs */}
+      <View style={styles.filterContainer}>
+        <TouchableOpacity
+          style={[styles.filterTab, statusFilter === 'semua' && styles.filterTabActive]}
+          onPress={() => setStatusFilter('semua')}
+        >
+          <Text style={[styles.filterTabText, statusFilter === 'semua' && styles.filterTabTextActive]}>
+            Semua
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.filterTab, statusFilter === 'tersedia' && styles.filterTabActive]}
+          onPress={() => setStatusFilter('tersedia')}
+        >
+          <Text style={[styles.filterTabText, statusFilter === 'tersedia' && styles.filterTabTextActive]}>
+            Tersedia
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.filterTab, statusFilter === 'terjual' && styles.filterTabActive]}
+          onPress={() => setStatusFilter('terjual')}
+        >
+          <Text style={[styles.filterTabText, statusFilter === 'terjual' && styles.filterTabTextActive]}>
+            Terjual
+          </Text>
+        </TouchableOpacity>
       </View>
 
       {error && <Text style={styles.errorText}>{error}</Text>}
@@ -209,5 +242,28 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: 14,
     color: '#111827',
+  },
+  filterContainer: {
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    gap: 8,
+  },
+  filterTab: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+    backgroundColor: '#E5E7EB',
+  },
+  filterTabActive: {
+    backgroundColor: '#4F46E5',
+  },
+  filterTabText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#4B5563',
+  },
+  filterTabTextActive: {
+    color: '#fff',
   },
 });
