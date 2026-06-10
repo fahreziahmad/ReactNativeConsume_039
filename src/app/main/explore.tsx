@@ -53,8 +53,39 @@ export default function ExploreScreen() {
 
   if (loading && hewanList.length === 0) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#4F46E5" />
+      <View style={styles.container}>
+        {/* Header Skeleton */}
+        <View style={styles.header}>
+          <View style={[styles.skeleton, { width: 140, height: 26, borderRadius: 6 }]} />
+          <View style={[styles.skeleton, { width: 60, height: 26, borderRadius: 6 }]} />
+        </View>
+        
+        {/* Search Bar Skeleton */}
+        <View style={styles.searchContainer}>
+          <View style={[styles.skeleton, { width: '100%', height: 40, borderRadius: 10 }]} />
+        </View>
+
+        {/* Filter Skeleton */}
+        <View style={styles.filterContainer}>
+          <View style={[styles.skeleton, { width: 65, height: 28, borderRadius: 20 }]} />
+          <View style={[styles.skeleton, { width: 75, height: 28, borderRadius: 20 }]} />
+          <View style={[styles.skeleton, { width: 65, height: 28, borderRadius: 20 }]} />
+        </View>
+
+        {/* List Skeleton */}
+        <View style={styles.list}>
+          {[1, 2, 3].map((key) => (
+            <View key={key} style={styles.card}>
+              <View style={[styles.cardInfo, { gap: 8 }]}>
+                <View style={[styles.skeleton, { width: '60%', height: 18, borderRadius: 4 }]} />
+                <View style={[styles.skeleton, { width: '40%', height: 12, borderRadius: 4 }]} />
+                <View style={[styles.skeleton, { width: '50%', height: 12, borderRadius: 4 }]} />
+                <View style={[styles.skeleton, { width: '45%', height: 12, borderRadius: 4 }]} />
+                <View style={[styles.skeleton, { width: 70, height: 18, borderRadius: 6 }]} />
+              </View>
+            </View>
+          ))}
+        </View>
       </View>
     );
   }
@@ -315,5 +346,8 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     fontWeight: '500',
     marginTop: 2,
+  },
+  skeleton: {
+    backgroundColor: '#E5E7EB',
   },
 });
