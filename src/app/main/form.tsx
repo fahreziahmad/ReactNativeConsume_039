@@ -9,6 +9,7 @@ import {
   Alert,
   ScrollView,
   Platform,
+  useColorScheme,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ThemedText } from '@/components/themed-text';
@@ -18,6 +19,8 @@ import { useHewanViewModel } from '@/hooks/useHewanViewModel';
 export default function HewanFormScreen() {
   const { id } = useLocalSearchParams();
   const isEdit = !!id;
+  const theme = useColorScheme() ?? 'light';
+  const isDark = theme === 'dark';
 
   const { fetchHewanById, addHewan, updateHewan, loading, error } = useHewanViewModel();
 
@@ -128,24 +131,25 @@ export default function HewanFormScreen() {
   }
 
   return (
-    <ThemedView style={styles.container}>
+    <ThemedView style={[styles.container, isDark && styles.containerDark]}>
       {/* Top Navbar */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={handleCancel}>
-          <Text style={styles.backBtnText}>← Kembali</Text>
+      <View style={[styles.header, isDark && styles.headerDark]}>
+        <TouchableOpacity style={[styles.backBtn, isDark && styles.backBtnDark]} onPress={handleCancel}>
+          <Text style={[styles.backBtnText, isDark && styles.backBtnTextDark]}>← Kembali</Text>
         </TouchableOpacity>
-        <ThemedText style={styles.headerTitle} type="title">
+        <ThemedText style={[styles.headerTitle, isDark && styles.headerTitleDark]} type="title">
           {isEdit ? 'Ubah Data' : 'Tambah Ternak'}
         </ThemedText>
         <View style={{ width: 80 }} /> {/* Spacer to balance the layout */}
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        <View style={styles.formCard}>
-          <Text style={styles.label}>Nama Hewan</Text>
+        <View style={[styles.formCard, isDark && styles.formCardDark]}>
+          <Text style={[styles.label, isDark && styles.labelDark]}>Nama Hewan</Text>
           <TextInput
             style={[
               styles.input,
+              isDark && styles.inputDark,
               errors.nama && styles.inputError,
               focusedField === 'nama' && styles.inputFocused
             ]}
@@ -161,10 +165,11 @@ export default function HewanFormScreen() {
           />
           {errors.nama && <Text style={styles.errorHelper}>{errors.nama}</Text>}
 
-          <Text style={styles.label}>Jenis</Text>
+          <Text style={[styles.label, isDark && styles.labelDark]}>Jenis</Text>
           <TextInput
             style={[
               styles.input,
+              isDark && styles.inputDark,
               errors.jenis && styles.inputError,
               focusedField === 'jenis' && styles.inputFocused
             ]}
@@ -180,10 +185,11 @@ export default function HewanFormScreen() {
           />
           {errors.jenis && <Text style={styles.errorHelper}>{errors.jenis}</Text>}
 
-          <Text style={styles.label}>Tanggal Lahir (YYYY-MM-DD)</Text>
+          <Text style={[styles.label, isDark && styles.labelDark]}>Tanggal Lahir (YYYY-MM-DD)</Text>
           <TextInput
             style={[
               styles.input,
+              isDark && styles.inputDark,
               errors.tanggalLahir && styles.inputError,
               focusedField === 'tanggalLahir' && styles.inputFocused
             ]}
@@ -218,10 +224,11 @@ export default function HewanFormScreen() {
             </TouchableOpacity>
           </View>
 
-          <Text style={styles.label}>Harga (Rp)</Text>
+          <Text style={[styles.label, isDark && styles.labelDark]}>Harga (Rp)</Text>
           <TextInput
             style={[
               styles.input,
+              isDark && styles.inputDark,
               errors.harga && styles.inputError,
               focusedField === 'harga' && styles.inputFocused
             ]}
@@ -239,40 +246,56 @@ export default function HewanFormScreen() {
           />
           {errors.harga && <Text style={styles.errorHelper}>{errors.harga}</Text>}
 
-          <Text style={styles.label}>Status Ternak</Text>
+          <Text style={[styles.label, isDark && styles.labelDark]}>Status Ternak</Text>
           <View style={styles.dropdownContainer}>
             <TouchableOpacity
-              style={styles.dropdownButton}
+              style={[styles.dropdownButton, isDark && styles.dropdownButtonDark]}
               onPress={() => setDropdownOpen(!dropdownOpen)}
             >
-              <Text style={styles.dropdownButtonText}>
+              <Text style={[styles.dropdownButtonText, isDark && styles.dropdownButtonTextDark]}>
                 {status.toUpperCase()}
               </Text>
               <Text style={styles.dropdownArrow}>{dropdownOpen ? '▲' : '▼'}</Text>
             </TouchableOpacity>
 
             {dropdownOpen && (
-              <View style={styles.dropdownMenu}>
+              <View style={[styles.dropdownMenu, isDark && styles.dropdownMenuDark]}>
                 <TouchableOpacity
-                  style={[styles.dropdownItem, status === 'tersedia' && styles.dropdownItemActive]}
+                  style={[
+                    styles.dropdownItem,
+                    isDark && styles.dropdownItemDark,
+                    status === 'tersedia' && styles.dropdownItemActive
+                  ]}
                   onPress={() => {
                     setStatus('tersedia');
                     setDropdownOpen(false);
                   }}
                 >
-                  <Text style={[styles.dropdownItemText, status === 'tersedia' && styles.dropdownItemTextActive]}>
+                  <Text style={[
+                    styles.dropdownItemText,
+                    isDark && styles.dropdownItemTextDark,
+                    status === 'tersedia' && styles.dropdownItemTextActive
+                  ]}>
                     TERSEDIA
                   </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={[styles.dropdownItem, status === 'terjual' && styles.dropdownItemActive]}
+                  style={[
+                    styles.dropdownItem,
+                    isDark && styles.dropdownItemDark,
+                    status === 'terjual' && styles.dropdownItemActive
+                  ]}
                   onPress={() => {
                     setStatus('terjual');
                     setDropdownOpen(false);
                   }}
                 >
-                  <Text style={[styles.dropdownItemText, status === 'terjual' && styles.dropdownItemTextActive]}>
+                  <Text style={[
+                    styles.dropdownItemText,
+                    isDark && styles.dropdownItemTextDark,
+                    status === 'terjual' && styles.dropdownItemTextActive
+                  ]}>
                     TERJUAL
                   </Text>
                 </TouchableOpacity>
@@ -427,5 +450,49 @@ const styles = StyleSheet.create({
   inputFocused: {
     borderColor: '#4F46E5',
     backgroundColor: '#fff',
+  },
+  containerDark: {
+    backgroundColor: '#111827',
+  },
+  headerDark: {
+    backgroundColor: '#1F2937',
+    borderBottomColor: '#374151',
+  },
+  headerTitleDark: {
+    color: '#F9FAFB',
+  },
+  backBtnDark: {
+    backgroundColor: '#374151',
+  },
+  backBtnTextDark: {
+    color: '#D1D5DB',
+  },
+  formCardDark: {
+    backgroundColor: '#1F2937',
+  },
+  labelDark: {
+    color: '#E5E7EB',
+  },
+  inputDark: {
+    backgroundColor: '#374151',
+    borderColor: '#4B5563',
+    color: '#F9FAFB',
+  },
+  dropdownButtonDark: {
+    backgroundColor: '#374151',
+    borderColor: '#4B5563',
+  },
+  dropdownButtonTextDark: {
+    color: '#F9FAFB',
+  },
+  dropdownMenuDark: {
+    backgroundColor: '#1F2937',
+    borderColor: '#374151',
+  },
+  dropdownItemDark: {
+    borderBottomColor: '#374151',
+  },
+  dropdownItemTextDark: {
+    color: '#D1D5DB',
   },
 });
