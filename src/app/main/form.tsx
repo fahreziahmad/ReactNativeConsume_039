@@ -28,6 +28,7 @@ export default function HewanFormScreen() {
   const [status, setStatus] = useState('tersedia');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [fetching, setFetching] = useState(false);
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   useEffect(() => {
     if (isEdit) {
@@ -54,21 +55,31 @@ export default function HewanFormScreen() {
   }, [id, isEdit]);
 
   const handleSubmit = async () => {
-    if (!nama.trim() || !jenis.trim() || !tanggalLahir.trim() || !harga.trim() || !status.trim()) {
-      Alert.alert('Validasi Gagal', 'Semua field wajib diisi.');
-      return;
+    const newErrors: { [key: string]: string } = {};
+
+    if (!nama.trim()) newErrors.nama = 'Nama hewan wajib diisi';
+    if (!jenis.trim()) newErrors.jenis = 'Jenis hewan wajib diisi';
+    
+    if (!tanggalLahir.trim()) {
+      newErrors.tanggalLahir = 'Tanggal lahir wajib diisi';
+    } else {
+      const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+      if (!dateRegex.test(tanggalLahir.trim())) {
+        newErrors.tanggalLahir = 'Format tanggal lahir harus YYYY-MM-DD (contoh: 2023-05-20)';
+      }
     }
 
-    if (isNaN(Number(harga))) {
-      Alert.alert('Validasi Gagal', 'Harga harus berupa angka.');
-      return;
+    if (!harga.trim()) {
+      newErrors.harga = 'Harga wajib diisi';
+    } else if (isNaN(Number(harga))) {
+      newErrors.harga = 'Harga harus berupa angka';
     }
 
-    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
-    if (!dateRegex.test(tanggalLahir.trim())) {
-      Alert.alert('Validasi Gagal', 'Format tanggal lahir harus YYYY-MM-DD (contoh: 2023-05-20).');
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
       return;
     }
+    setErrors({});
 
     const payload = {
       nama: nama.trim(),
@@ -117,40 +128,56 @@ export default function HewanFormScreen() {
         <View style={styles.formCard}>
           <Text style={styles.label}>Nama Hewan</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, errors.nama && styles.inputError]}
             placeholder="Masukkan nama hewan"
             placeholderTextColor="#9CA3AF"
             value={nama}
-            onChangeText={setNama}
+            onChangeText={(text) => {
+              setNama(text);
+              if (errors.nama) setErrors((prev) => ({ ...prev, nama: '' }));
+            }}
           />
+          {errors.nama && <Text style={styles.errorHelper}>{errors.nama}</Text>}
 
           <Text style={styles.label}>Jenis</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, errors.jenis && styles.inputError]}
             placeholder="Masukkan jenis hewan (contoh: Sapi, Kambing)"
             placeholderTextColor="#9CA3AF"
             value={jenis}
-            onChangeText={setJenis}
+            onChangeText={(text) => {
+              setJenis(text);
+              if (errors.jenis) setErrors((prev) => ({ ...prev, jenis: '' }));
+            }}
           />
+          {errors.jenis && <Text style={styles.errorHelper}>{errors.jenis}</Text>}
 
           <Text style={styles.label}>Tanggal Lahir (YYYY-MM-DD)</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, errors.tanggalLahir && styles.inputError]}
             placeholder="2023-05-20"
             placeholderTextColor="#9CA3AF"
             value={tanggalLahir}
-            onChangeText={setTanggalLahir}
+            onChangeText={(text) => {
+              setTanggalLahir(text);
+              if (errors.tanggalLahir) setErrors((prev) => ({ ...prev, tanggalLahir: '' }));
+            }}
           />
+          {errors.tanggalLahir && <Text style={styles.errorHelper}>{errors.tanggalLahir}</Text>}
 
           <Text style={styles.label}>Harga (Rp)</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, errors.harga && styles.inputError]}
             placeholder="Masukkan harga"
             placeholderTextColor="#9CA3AF"
             value={harga}
-            onChangeText={setHarga}
+            onChangeText={(text) => {
+              setHarga(text);
+              if (errors.harga) setErrors((prev) => ({ ...prev, harga: '' }));
+            }}
             keyboardType="numeric"
           />
+          {errors.harga && <Text style={styles.errorHelper}>{errors.harga}</Text>}
 
           <Text style={styles.label}>Status Ternak</Text>
           <View style={styles.dropdownContainer}>
@@ -308,4 +335,15 @@ const styles = StyleSheet.create({
   cancelText: { color: '#6B7280', fontWeight: '600' },
   saveBtn: { flex: 1, backgroundColor: '#4F46E5', padding: 14, borderRadius: 10, alignItems: 'center' },
   saveText: { color: '#fff', fontWeight: '700' },
+  inputError: {
+    borderColor: '#EF4444',
+    backgroundColor: '#FEF2F2',
+  },
+  errorHelper: {
+    color: '#EF4444',
+    fontSize: 12,
+    fontWeight: '500',
+    marginTop: 4,
+    marginLeft: 4,
+  },
 });
