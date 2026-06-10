@@ -1,108 +1,28 @@
-import { useState, useEffect } from 'react';
+import { useCallback } from 'react';
 import {
   View,
   Text,
   FlatList,
   Platform,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
-  Modal,
   Alert,
 } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
 import { ThemedText } from '@/components/themed-text';
 import { useHewanViewModel } from '@/hooks/useHewanViewModel';
 import { useAuthViewModel } from '@/hooks/useAuthViewModel';
-import { Hewan } from '@/domain/entities/Hewan';
 
 export default function ExploreScreen() {
-  const { hewanList, loading, error, fetchHewan, addHewan, updateHewan, deleteHewan } = useHewanViewModel();
+  const { hewanList, loading, error, fetchHewan, deleteHewan } = useHewanViewModel();
   const { handleLogout } = useAuthViewModel();
 
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editTarget, setEditTarget] = useState<Hewan | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-
-  const [nama, setNama] = useState('');
-  const [jenis, setJenis] = useState('');
-  const [tanggalLahir, setTanggalLahir] = useState('');
-  const [harga, setHarga] = useState('');
-  const [status, setStatus] = useState('tersedia'); // default: tersedia
-
-  useEffect(() => {
-    fetchHewan();
-  }, [fetchHewan]);
-
-  const resetForm = () => {
-    setNama('');
-    setJenis('');
-    setTanggalLahir('');
-    setHarga('');
-    setStatus('tersedia');
-    setEditTarget(null);
-  };
-
-  const openAddModal = () => {
-    resetForm();
-    setModalVisible(true);
-  };
-
-  const openEditModal = (hewan: Hewan) => {
-    setEditTarget(hewan);
-    setNama(hewan.nama);
-    setJenis(hewan.jenis);
-    setTanggalLahir(hewan.tanggal_lahir);
-    setHarga(String(hewan.harga));
-    setStatus(hewan.status);
-    setModalVisible(true);
-  };
-
-  const handleSubmit = async () => {
-    if (!nama.trim() || !jenis.trim() || !tanggalLahir.trim() || !harga.trim() || !status.trim()) {
-      Alert.alert('Validasi Gagal', 'Semua field wajib diisi.');
-      return;
-    }
-
-    if (isNaN(Number(harga))) {
-      Alert.alert('Validasi Gagal', 'Harga harus berupa angka.');
-      return;
-    }
-
-    // Simple date format validation YYYY-MM-DD
-    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
-    if (!dateRegex.test(tanggalLahir.trim())) {
-      Alert.alert('Validasi Gagal', 'Format tanggal lahir harus YYYY-MM-DD (contoh: 2023-05-20).');
-      return;
-    }
-
-    const payload = {
-      nama: nama.trim(),
-      jenis: jenis.trim(),
-      tanggal_lahir: tanggalLahir.trim(),
-      harga: Number(harga),
-      status: status.trim().toLowerCase(),
-    };
-
-    setSubmitting(true);
-    try {
-      if (editTarget) {
-        await updateHewan(editTarget.id, payload, () => {
-          setModalVisible(false);
-          resetForm();
-        });
-      } else {
-        await addHewan(payload, () => {
-          setModalVisible(false);
-          resetForm();
-        });
-      }
-    } catch (e: any) {
-      Alert.alert('Gagal', e?.message ?? 'Terjadi kesalahan.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  useFocusEffect(
+    useCallback(() => {
+      fetchHewan();
+    }, [fetchHewan])
+  );
 
   const handleDeletePress = (id: number) => {
     Alert.alert('Hapus', 'Yakin ingin menghapus hewan ini?', [
@@ -168,7 +88,10 @@ export default function ExploreScreen() {
               </View>
             </View>
             <View style={styles.cardActions}>
-              <TouchableOpacity style={styles.editBtn} onPress={() => openEditModal(item)}>
+              <TouchableOpacity
+                style={styles.editBtn}
+                onPress={() => router.push({ pathname: '/main/form', params: { id: item.id } })}
+              >
                 <Text style={styles.editText}>Edit</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.deleteBtn} onPress={() => handleDeletePress(item.id)}>
@@ -180,43 +103,12 @@ export default function ExploreScreen() {
       />
 
       {/* FAB */}
-      <TouchableOpacity style={styles.fab} onPress={openAddModal}>
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => router.push('/main/form')}
+      >
         <Text style={styles.fabText}>+ Tambah</Text>
       </TouchableOpacity>
-
-      {/* Modal Add/Edit */}
-      <Modal visible={modalVisible} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalBox}>
-            <Text style={styles.modalTitle}>
-              {editTarget ? 'Edit Hewan' : 'Tambah Hewan'}
-            </Text>
-
-            <TextInput style={styles.input} placeholder="Nama" value={nama} onChangeText={setNama} />
-            <TextInput style={styles.input} placeholder="Jenis" value={jenis} onChangeText={setJenis} />
-            <TextInput style={styles.input} placeholder="Tanggal Lahir (YYYY-MM-DD)" value={tanggalLahir} onChangeText={setTanggalLahir} />
-            <TextInput style={styles.input} placeholder="Harga" value={harga} onChangeText={setHarga} keyboardType="numeric" />
-            <TextInput style={styles.input} placeholder="Status (tersedia / terjual)" value={status} onChangeText={setStatus} autoCapitalize="none" />
-
-            <View style={styles.modalActions}>
-              <TouchableOpacity
-                style={styles.cancelBtn}
-                onPress={() => { setModalVisible(false); resetForm(); }}
-                disabled={submitting}
-              >
-                <Text style={styles.cancelText}>Batal</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.saveBtn} onPress={handleSubmit} disabled={submitting}>
-                {submitting ? (
-                  <ActivityIndicator color="#fff" />
-                ) : (
-                  <Text style={styles.saveText}>{editTarget ? 'Simpan' : 'Tambah'}</Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }
@@ -285,28 +177,4 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   fabText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
-  modalBox: {
-    backgroundColor: '#fff',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    padding: 24,
-    paddingBottom: 40,
-  },
-  modalTitle: { fontSize: 20, fontWeight: '700', color: '#111827', marginBottom: 16 },
-  input: {
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 12,
-    fontSize: 15,
-    backgroundColor: '#F9FAFB',
-    color: '#111827',
-  },
-  modalActions: { flexDirection: 'row', gap: 12, marginTop: 8 },
-  cancelBtn: { flex: 1, borderWidth: 1, borderColor: '#D1D5DB', padding: 14, borderRadius: 10, alignItems: 'center' },
-  cancelText: { color: '#6B7280', fontWeight: '600' },
-  saveBtn: { flex: 1, backgroundColor: '#4F46E5', padding: 14, borderRadius: 10, alignItems: 'center' },
-  saveText: { color: '#fff', fontWeight: '700' },
 });
