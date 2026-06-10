@@ -196,7 +196,12 @@ export default function ExploreScreen() {
                 styles.badge, 
                 item.status.toLowerCase() === 'tersedia' ? styles.badgeTersedia : styles.badgeTerjual
               ]}>
-                <Text style={styles.badgeText}>{item.status.toUpperCase()}</Text>
+                <Text style={[
+                  styles.badgeText,
+                  item.status.toLowerCase() === 'tersedia' ? { color: '#03543F' } : { color: '#9B1C1C' }
+                ]}>
+                  {item.status.toUpperCase()}
+                </Text>
               </View>
             </View>
             <View style={styles.cardActions}>
