@@ -206,7 +206,8 @@ export default function HewanFormScreen() {
             placeholderTextColor="#9CA3AF"
             value={harga}
             onChangeText={(text) => {
-              setHarga(text);
+              const numericText = text.replace(/[^0-9]/g, '');
+              setHarga(numericText);
               if (errors.harga) setErrors((prev) => ({ ...prev, harga: '' }));
             }}
             keyboardType="numeric"
