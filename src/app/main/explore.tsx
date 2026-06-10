@@ -20,6 +20,7 @@ export default function ExploreScreen() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'semua' | 'tersedia' | 'terjual'>('semua');
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -105,11 +106,13 @@ export default function ExploreScreen() {
       {/* Search Bar */}
       <View style={styles.searchContainer}>
         <TextInput
-          style={styles.searchInput}
+          style={[styles.searchInput, isSearchFocused && styles.searchInputFocused]}
           placeholder="Cari hewan berdasarkan nama atau jenis..."
           placeholderTextColor="#9CA3AF"
           value={searchQuery}
           onChangeText={setSearchQuery}
+          onFocus={() => setIsSearchFocused(true)}
+          onBlur={() => setIsSearchFocused(false)}
         />
       </View>
 
@@ -386,5 +389,12 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 12,
     fontWeight: '700',
+  },
+  searchInputFocused: {
+    borderColor: '#4F46E5',
+    shadowColor: '#4F46E5',
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
   },
 });
