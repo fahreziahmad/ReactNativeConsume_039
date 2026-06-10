@@ -163,7 +163,26 @@ export default function HewanFormScreen() {
               if (errors.tanggalLahir) setErrors((prev) => ({ ...prev, tanggalLahir: '' }));
             }}
           />
-          {errors.tanggalLahir && <Text style={styles.errorHelper}>{errors.tanggalLahir}</Text>}
+           {errors.tanggalLahir && <Text style={styles.errorHelper}>{errors.tanggalLahir}</Text>}
+
+          <View style={styles.quickDateContainer}>
+            <TouchableOpacity style={styles.quickDateBtn} onPress={() => {
+              const today = new Date().toISOString().split('T')[0];
+              setTanggalLahir(today);
+              if (errors.tanggalLahir) setErrors((prev) => ({ ...prev, tanggalLahir: '' }));
+            }}>
+              <Text style={styles.quickDateText}>Hari Ini</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.quickDateBtn} onPress={() => {
+              const date = new Date();
+              date.setFullYear(date.getFullYear() - 1);
+              const oneYearAgo = date.toISOString().split('T')[0];
+              setTanggalLahir(oneYearAgo);
+              if (errors.tanggalLahir) setErrors((prev) => ({ ...prev, tanggalLahir: '' }));
+            }}>
+              <Text style={styles.quickDateText}>1 Tahun Lalu</Text>
+            </TouchableOpacity>
+          </View>
 
           <Text style={styles.label}>Harga (Rp)</Text>
           <TextInput
@@ -345,5 +364,23 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     marginTop: 4,
     marginLeft: 4,
+  },
+  quickDateContainer: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 8,
+  },
+  quickDateBtn: {
+    backgroundColor: '#EEF2FF',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#C7D2FE',
+  },
+  quickDateText: {
+    color: '#4F46E5',
+    fontSize: 11,
+    fontWeight: '600',
   },
 });
