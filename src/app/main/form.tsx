@@ -102,6 +102,21 @@ export default function HewanFormScreen() {
     }
   };
 
+  const handleCancel = () => {
+    if (nama.trim() || jenis.trim() || tanggalLahir.trim() || harga.trim()) {
+      Alert.alert(
+        'Batalkan Perubahan',
+        'Apakah Anda yakin ingin keluar? Perubahan yang Anda lakukan belum disimpan.',
+        [
+          { text: 'Tetap di Sini', style: 'cancel' },
+          { text: 'Buang Perubahan', style: 'destructive', onPress: () => router.back() },
+        ]
+      );
+    } else {
+      router.back();
+    }
+  };
+
   if (fetching) {
     return (
       <View style={styles.center}>
@@ -115,7 +130,7 @@ export default function HewanFormScreen() {
     <ThemedView style={styles.container}>
       {/* Top Navbar */}
       <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+        <TouchableOpacity style={styles.backBtn} onPress={handleCancel}>
           <Text style={styles.backBtnText}>← Kembali</Text>
         </TouchableOpacity>
         <ThemedText style={styles.headerTitle} type="title">
@@ -244,7 +259,7 @@ export default function HewanFormScreen() {
           <View style={styles.formActions}>
             <TouchableOpacity
               style={styles.cancelBtn}
-              onPress={() => router.back()}
+              onPress={handleCancel}
               disabled={loading}
             >
               <Text style={styles.cancelText}>Batal</Text>
