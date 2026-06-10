@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import * as SecureStore from 'expo-secure-store';
 import { HewanRepositoryImpl } from '../data/repositories/HewanRepositoryImpl';
 import { Hewan } from '../domain/entities/Hewan';
 
@@ -16,7 +17,12 @@ export const useHewanViewModel = () => {
       const res = await hewanRepo.getAll();
       setHewanList(res);
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Gagal mengambil data hewan');
+      if (err.response?.status === 401) {
+        await SecureStore.deleteItemAsync('user_token');
+        setError('Sesi habis. Silakan masuk kembali.');
+      } else {
+        setError(err.response?.data?.message || 'Gagal mengambil data hewan');
+      }
     } finally {
       setLoading(false);
     }
