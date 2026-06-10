@@ -29,6 +29,7 @@ export default function HewanFormScreen() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [focusedField, setFocusedField] = useState<string | null>(null);
 
   useEffect(() => {
     if (isEdit) {
@@ -143,10 +144,16 @@ export default function HewanFormScreen() {
         <View style={styles.formCard}>
           <Text style={styles.label}>Nama Hewan</Text>
           <TextInput
-            style={[styles.input, errors.nama && styles.inputError]}
+            style={[
+              styles.input,
+              errors.nama && styles.inputError,
+              focusedField === 'nama' && styles.inputFocused
+            ]}
             placeholder="Masukkan nama hewan"
             placeholderTextColor="#9CA3AF"
             value={nama}
+            onFocus={() => setFocusedField('nama')}
+            onBlur={() => setFocusedField(null)}
             onChangeText={(text) => {
               setNama(text);
               if (errors.nama) setErrors((prev) => ({ ...prev, nama: '' }));
@@ -156,10 +163,16 @@ export default function HewanFormScreen() {
 
           <Text style={styles.label}>Jenis</Text>
           <TextInput
-            style={[styles.input, errors.jenis && styles.inputError]}
+            style={[
+              styles.input,
+              errors.jenis && styles.inputError,
+              focusedField === 'jenis' && styles.inputFocused
+            ]}
             placeholder="Masukkan jenis hewan (contoh: Sapi, Kambing)"
             placeholderTextColor="#9CA3AF"
             value={jenis}
+            onFocus={() => setFocusedField('jenis')}
+            onBlur={() => setFocusedField(null)}
             onChangeText={(text) => {
               setJenis(text);
               if (errors.jenis) setErrors((prev) => ({ ...prev, jenis: '' }));
@@ -169,10 +182,16 @@ export default function HewanFormScreen() {
 
           <Text style={styles.label}>Tanggal Lahir (YYYY-MM-DD)</Text>
           <TextInput
-            style={[styles.input, errors.tanggalLahir && styles.inputError]}
+            style={[
+              styles.input,
+              errors.tanggalLahir && styles.inputError,
+              focusedField === 'tanggalLahir' && styles.inputFocused
+            ]}
             placeholder="2023-05-20"
             placeholderTextColor="#9CA3AF"
             value={tanggalLahir}
+            onFocus={() => setFocusedField('tanggalLahir')}
+            onBlur={() => setFocusedField(null)}
             onChangeText={(text) => {
               setTanggalLahir(text);
               if (errors.tanggalLahir) setErrors((prev) => ({ ...prev, tanggalLahir: '' }));
@@ -201,10 +220,16 @@ export default function HewanFormScreen() {
 
           <Text style={styles.label}>Harga (Rp)</Text>
           <TextInput
-            style={[styles.input, errors.harga && styles.inputError]}
+            style={[
+              styles.input,
+              errors.harga && styles.inputError,
+              focusedField === 'harga' && styles.inputFocused
+            ]}
             placeholder="Masukkan harga"
             placeholderTextColor="#9CA3AF"
             value={harga}
+            onFocus={() => setFocusedField('harga')}
+            onBlur={() => setFocusedField(null)}
             onChangeText={(text) => {
               const numericText = text.replace(/[^0-9]/g, '');
               setHarga(numericText);
@@ -398,5 +423,9 @@ const styles = StyleSheet.create({
     color: '#4F46E5',
     fontSize: 11,
     fontWeight: '600',
+  },
+  inputFocused: {
+    borderColor: '#4F46E5',
+    backgroundColor: '#fff',
   },
 });
