@@ -48,6 +48,20 @@ export const useHewanViewModel = () => {
     }
   };
 
+  const fetchHewanById = useCallback(async (id: number) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await hewanRepo.getById(id);
+      return res;
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Gagal mengambil data hewan');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   const deleteHewan = async (id: number) => {
     try {
       await hewanRepo.delete(id);
@@ -57,5 +71,5 @@ export const useHewanViewModel = () => {
     }
   };
 
-  return { hewanList, loading, error, fetchHewan, addHewan, updateHewan, deleteHewan };
+  return { hewanList, loading, error, fetchHewan, fetchHewanById, addHewan, updateHewan, deleteHewan };
 };
