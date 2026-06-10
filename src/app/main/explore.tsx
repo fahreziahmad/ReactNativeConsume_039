@@ -163,7 +163,14 @@ export default function ExploreScreen() {
         </View>
       </View>
 
-      {error && <Text style={styles.errorText}>{error}</Text>}
+      {error && (
+        <View style={styles.errorBanner}>
+          <Text style={styles.errorBannerText}>{error}</Text>
+          <TouchableOpacity style={styles.retryBtn} onPress={fetchHewan}>
+            <Text style={styles.retryBtnText}>Coba Lagi</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       {/* List */}
       <FlatList
@@ -349,5 +356,35 @@ const styles = StyleSheet.create({
   },
   skeleton: {
     backgroundColor: '#E5E7EB',
+  },
+  errorBanner: {
+    backgroundColor: '#FEE2E2',
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    borderRadius: 10,
+    marginHorizontal: 16,
+    marginVertical: 8,
+    padding: 12,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  errorBannerText: {
+    color: '#B91C1C',
+    fontSize: 13,
+    fontWeight: '600',
+    flex: 1,
+    marginRight: 8,
+  },
+  retryBtn: {
+    backgroundColor: '#EF4444',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 6,
+  },
+  retryBtnText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '700',
   },
 });
