@@ -18,10 +18,17 @@ export default function ExploreScreen() {
   const { hewanList, loading, error, fetchHewan, deleteHewan } = useHewanViewModel();
   const { handleLogout } = useAuthViewModel();
 
+  const [searchQuery, setSearchQuery] = useState('');
+
   useFocusEffect(
     useCallback(() => {
       fetchHewan();
     }, [fetchHewan])
+  );
+
+  const filteredHewanList = hewanList.filter(item =>
+    item.nama.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    item.jenis.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleDeletePress = (id: number) => {
@@ -61,11 +68,22 @@ export default function ExploreScreen() {
         </TouchableOpacity>
       </View>
 
+      {/* Search Bar */}
+      <View style={styles.searchContainer}>
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Cari hewan berdasarkan nama atau jenis..."
+          placeholderTextColor="#9CA3AF"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+        />
+      </View>
+
       {error && <Text style={styles.errorText}>{error}</Text>}
 
       {/* List */}
       <FlatList
-        data={hewanList}
+        data={filteredHewanList}
         keyExtractor={(item) => String(item.id)}
         refreshing={loading}
         onRefresh={fetchHewan}
@@ -177,4 +195,19 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   fabText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  searchContainer: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 4,
+  },
+  searchInput: {
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    fontSize: 14,
+    color: '#111827',
+  },
 });
