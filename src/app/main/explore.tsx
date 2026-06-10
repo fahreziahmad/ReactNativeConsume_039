@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Alert,
+  TextInput,
 } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { ThemedText } from '@/components/themed-text';
@@ -207,7 +208,7 @@ export default function ExploreScreen() {
             <View style={styles.cardActions}>
               <TouchableOpacity
                 style={styles.editBtn}
-                onPress={() => router.push({ pathname: '/main/form', params: { id: item.id } })}
+                onPress={() => router.push({ pathname: '/main/form' as any, params: { id: item.id } })}
               >
                 <Text style={styles.editText}>Edit</Text>
               </TouchableOpacity>
@@ -222,7 +223,7 @@ export default function ExploreScreen() {
       {/* FAB */}
       <TouchableOpacity
         style={styles.fab}
-        onPress={() => router.push('/main/form')}
+        onPress={() => router.push('/main/form' as any)}
       >
         <Text style={styles.fabText}>+ Tambah</Text>
       </TouchableOpacity>
