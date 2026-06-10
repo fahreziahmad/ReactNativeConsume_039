@@ -112,6 +112,26 @@ export default function ExploreScreen() {
         </TouchableOpacity>
       </View>
 
+      {/* Stats Row */}
+      <View style={styles.statsContainer}>
+        <View style={styles.statBox}>
+          <Text style={styles.statVal}>{hewanList.length}</Text>
+          <Text style={styles.statLbl}>Total</Text>
+        </View>
+        <View style={styles.statBox}>
+          <Text style={[styles.statVal, { color: '#059669' }]}>
+            {hewanList.filter(item => item.status.toLowerCase() === 'tersedia').length}
+          </Text>
+          <Text style={styles.statLbl}>Tersedia</Text>
+        </View>
+        <View style={styles.statBox}>
+          <Text style={[styles.statVal, { color: '#DC2626' }]}>
+            {hewanList.filter(item => item.status.toLowerCase() === 'terjual').length}
+          </Text>
+          <Text style={styles.statLbl}>Terjual</Text>
+        </View>
+      </View>
+
       {error && <Text style={styles.errorText}>{error}</Text>}
 
       {/* List */}
@@ -265,5 +285,35 @@ const styles = StyleSheet.create({
   },
   filterTabTextActive: {
     color: '#fff',
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    gap: 12,
+  },
+  statBox: {
+    flex: 1,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    shadowColor: '#000',
+    shadowOpacity: 0.02,
+    shadowRadius: 4,
+    elevation: 1,
+  },
+  statVal: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  statLbl: {
+    fontSize: 11,
+    color: '#6B7280',
+    fontWeight: '500',
+    marginTop: 2,
   },
 });
